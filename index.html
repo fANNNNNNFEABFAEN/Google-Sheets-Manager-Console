@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FanScode | G-Sheets Automation Console</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: 'Inter', sans-serif; }
+        .glass-card { background: rgba(22, 27, 34, 0.8); border: 1px solid #30363d; }
+        .btn-primary { background-color: #238636; transition: 0.3s; }
+        .btn-primary:hover { background-color: #2ea043; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #30363d; border-radius: 10px; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto flex justify-between items-center mb-10">
+        <div>
+            <h1 class="text-2xl font-bold text-white tracking-tight">
+                <i class="fas fa-database text-blue-500 mr-2"></i>FanScode <span class="text-blue-500">Console</span>
+            </h1>
+            <p class="text-sm text-gray-400 font-mono">Multi-Platform G-Sheets Manager v1.0</p>
+        </div>
+        <div class="flex items-center gap-6 text-sm">
+            <div class="hidden md:flex items-center text-green-500">
+                <span class="relative flex h-2 w-2 mr-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                </span>
+                API Connected
+            </div>
+            <button class="glass-card px-4 py-2 rounded-lg text-xs font-bold hover:bg-gray-800 transition">DOCS</button>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        
+        <div class="glass-card p-6 rounded-xl shadow-xl">
+            <div class="flex items-center mb-4">
+                <div class="p-2 bg-blue-500/10 rounded-lg mr-3">
+                    <i class="fas fa-file-invoice text-blue-500"></i>
+                </div>
+                <h3 class="font-bold text-white text-sm">Create New Spreadsheet</h3>
+            </div>
+            <input type="text" id="newSheetName" placeholder="Enter file name..." class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 mb-3 text-sm focus:ring-1 focus:ring-blue-500 outline-none">
+            <button onclick="handleCreate()" class="w-full btn-primary text-white py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider">Initialize Sheet</button>
+        </div>
+
+        <div class="glass-card p-6 rounded-xl shadow-xl text-sm">
+            <div class="flex items-center mb-4">
+                <div class="p-2 bg-purple-500/10 rounded-lg mr-3">
+                    <i class="fas fa-columns text-purple-500"></i>
+                </div>
+                <h3 class="font-bold text-white">Advanced Column Setup</h3>
+            </div>
+            <input type="text" id="newColName" placeholder="New header name..." class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 mb-3 text-sm focus:ring-1 focus:ring-purple-500 outline-none text-white">
+            <button onclick="handleAddColumn()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider transition">Append Column</button>
+        </div>
+
+        <div class="glass-card p-6 rounded-xl shadow-xl flex flex-col justify-between">
+            <div class="flex items-center mb-4">
+                <div class="p-2 bg-orange-500/10 rounded-lg mr-3">
+                    <i class="fas fa-shield-alt text-orange-500"></i>
+                </div>
+                <h3 class="font-bold text-white text-sm">System Control</h3>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="handleDelete()" class="bg-red-900/20 text-red-400 border border-red-900/50 hover:bg-red-900/40 p-2.5 rounded-lg text-[10px] font-bold uppercase">
+                    <i class="fas fa-trash-alt mr-1"></i> Purge File
+                </button>
+                <button onclick="handleDownload()" class="bg-blue-900/20 text-blue-400 border border-blue-900/50 hover:bg-blue-900/40 p-2.5 rounded-lg text-[10px] font-bold uppercase">
+                    <i class="fas fa-file-download mr-1"></i> Export .xlsx
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto glass-card rounded-xl overflow-hidden shadow-2xl">
+         <div class="p-5 border-b border-gray-700 flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-800/20">
+         <div>
+         <span class="text-xs text-gray-500 font-mono uppercase tracking-widest text-[10px]">Select Target Spreadsheet</span>
+         <div class="relative mt-1">
+         <select id="fileSelector" onchange="loadSelectedSheet()" 
+         class="bg-gray-900 border border-gray-700 text-blue-400 font-bold rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-blue-500 appearance-none pr-10 cursor-pointer text-sm">
+         <option value="">Fetching Files...</option>
+         </select>
+         <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-gray-500">
+         <i class="fas fa-chevron-down text-[10px]"></i>
+         </div>
+         </div>
+         </div>
+         <div class="flex gap-2">
+         <button onclick="loadSelectedSheet()" class="px-4 py-2 bg-gray-800 text-gray-300 rounded-lg text-xs hover:bg-gray-700 transition">
+         <i class="fas fa-sync-alt mr-1"></i> Sync Data
+         </button>
+         <button onclick="toggleModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-900/20">
+         <i class="fas fa-plus mr-1"></i> Add Record
+         </button>
+         </div>
+         </div>
+         
+        
+        <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead class="bg-gray-800/50 text-gray-400 uppercase text-[10px] font-bold tracking-tighter">
+                    <tr>
+                        <th class="p-4 border-b border-gray-700">#ID</th>
+                        <th class="p-4 border-b border-gray-700">Product Name</th>
+                        <th class="p-4 border-b border-gray-700">Timestamp</th>
+                        <th class="p-4 border-b border-gray-700">Price Unit</th>
+                        <th class="p-4 border-b border-gray-700">Stock</th>
+                        <th class="p-4 border-b border-gray-700 text-center">Manage</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800 font-medium">
+                    <tr class="hover:bg-gray-800/30 transition">
+                        <td class="p-4 text-gray-500 font-mono italic">#001</td>
+                        <td class="p-4 text-gray-200">High-End Logic Processor</td>
+                        <td class="p-4 text-gray-400 text-xs">2026-02-07 15:40</td>
+                        <td class="p-4 text-green-400 font-mono">$ 1,250.00</td>
+                        <td class="p-4 text-blue-400">42 Units</td>
+                        <td class="p-4 text-center">
+                            <button class="text-gray-500 hover:text-white mx-1"><i class="fas fa-pen-square"></i></button>
+                            <button class="text-gray-500 hover:text-red-500 mx-1"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="modalData" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex justify-center items-center p-4 z-50">
+        <div class="glass-card w-full max-w-md p-8 rounded-2xl shadow-2xl border-gray-700">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h3 class="text-xl font-bold text-white tracking-tight">Insert Row Data</h3>
+                    <p class="text-xs text-gray-500 mt-1">Fields are auto-generated from Sheet headers</p>
+                </div>
+                <button onclick="toggleModal()" class="text-gray-500 hover:text-white text-3xl">&times;</button>
+            </div>
+            
+            <div id="dynamicFormContainer" class="space-y-5 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                </div>
+
+            <div class="mt-10 flex gap-4">
+                <button onclick="toggleModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-400 py-3 rounded-xl font-bold text-xs uppercase tracking-widest transition">Cancel</button>
+                <button onclick="processSave()" class="flex-1 btn-primary text-white py-3 rounded-xl font-bold text-xs uppercase tracking-widest transition shadow-lg shadow-green-900/20">Commit Data</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="max-w-6xl mx-auto mt-12 mb-6 text-center text-gray-600 text-[10px] font-mono uppercase tracking-[0.2em]">
+        Engineered by <span class="text-blue-500">FanScode</span> &copy; 2026. All Rights Reserved.
+    </footer>
+
+    <script>
+        /**
+         * Simulation Columns Data 
+         * In production, this will be fetched from Google Sheets API
+         */
+        const demoColumns = ["Product Name", "Timestamp", "Price Unit", "Stock", "Warehouse Location"];
+
+        /** * Toggle Modal Visibility 
+         */
+        function toggleModal() {
+            const modal = document.getElementById('modalData');
+            modal.classList.toggle('hidden');
+            if(!modal.classList.contains('hidden')) {
+                renderFormFields();
+            }
+        }
+
+        /** * Render form inputs dynamically based on column array
+         */
+        function renderFormFields() {
+            const container = document.getElementById('dynamicFormContainer');
+            container.innerHTML = ''; // Clear previous fields
+
+            demoColumns.forEach(label => {
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = `
+                    <label class="block text-[10px] font-bold text-gray-500 mb-2 uppercase tracking-widest">${label}</label>
+                    <input type="text" placeholder="Value for ${label}..." 
+                           class="w-full bg-gray-900/80 border border-gray-700 rounded-lg p-3 text-sm focus:outline-none focus:border-blue-500 text-white transition">
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        
+        // --- 1. HANDLE CREATE NEW SPREADSHEET ---
+        function handleCreate() {
+        const name = document.getElementById('newSheetName').value;
+        if(!name) return alert("Please enter a file name!");
+        
+        const btn = event.target;
+        btn.innerText = "Creating...";
+        
+        google.script.run.withSuccessHandler(function(res) {
+        alert("Success! Spreadsheet Created: " + res.name);
+        document.getElementById('newSheetName').value = "";
+        btn.innerText = "Initialize Sheet";
+        // Refresh the file selector list
+        google.script.run.withSuccessHandler(populateSelector).getSheetList();
+        }).createNewFile(name);
+        }
+        
+        // --- 2. HANDLE ADD NEW COLUMN (HEADER) ---
+        function handleAddColumn() {
+        const colName = document.getElementById('newColName').value;
+        const sheetId = document.getElementById('fileSelector').value;
+        
+        if(!colName || !sheetId) return alert("Please select a file and enter column name!");
+        
+        google.script.run.withSuccessHandler(function() {
+        alert("Success! Column '" + colName + "' has been added.");
+        document.getElementById('newColName').value = "";
+        loadSelectedSheet(); // Refresh table to show new header
+        }).addNewColumn(sheetId, colName);
+        }
+        
+        function handleDelete() {
+        const sheetId = document.getElementById('fileSelector').value;
+        const sheetName = document.getElementById('fileSelector').options[document.getElementById('fileSelector').selectedIndex].text;
+        
+        if(!sheetId) return alert("Select a file first!");
+        
+        if(confirm(`Are you sure you want to delete "${sheetName}"?`)) {
+        google.script.run.withSuccessHandler(function() {
+        alert("File moved to trash!");
+        location.reload(); // Refresh buat update list file
+        }).deleteSheetFile(sheetId);
+        }
+        }
+        
+        
+        // --- 3. HANDLE DOWNLOAD AS EXCEL ---
+        function handleDownload() {
+        const sheetId = document.getElementById('fileSelector').value;
+        if(!sheetId) return alert("Please select a file to download!");
+        
+        const url = "https://docs.google.com/spreadsheets/d/" + sheetId + "/export?format=xlsx";
+        window.open(url, '_blank');
+        }
+        
+        
+        // --- 4. HANDLE SAVE NEW RECORD (ADD ROW) ---
+        function processSave() {
+        const sheetId = document.getElementById('fileSelector').value;
+        const inputs = document.querySelectorAll('#dynamicFormContainer input');
+        const rowData = Array.from(inputs).map(input => input.value);
+        
+        if(!sheetId) return alert("Please select a target spreadsheet!");
+        
+        google.script.run.withSuccessHandler(function() {
+        alert("Data successfully committed to Google Sheets!");
+        toggleModal(); // Close the input modal
+        loadSelectedSheet(); // Refresh table data
+        }).appendRowData(sheetId, rowData);
+        }
+        
+        
+        
+        
+        const sheetId = document.getElementById('fileSelector').value;
+        const inputs = document.querySelectorAll('#dynamicFormContainer input');
+        const rowData = Array.from(inputs).map(input => input.value); // Ambil semua value input jadi Array
+        
+        if(!sheetId) return alert("Please select a sheet first!");
+        
+        // Kirim ke Backend
+        google.script.run.withSuccessHandler(function() {
+        alert("Success! Row added.");
+        toggleModal();
+        loadSelectedSheet(); // Refresh tabel biar data baru muncul
+        }).appendRowData(sheetId, rowData); 
+        }
+        
+        
+             /** * Populate the dropdown with real files from Google Drive
+             * Called automatically when the page finishes loading
+             */
+             window.onload = function() {
+             google.script.run.withSuccessHandler(function(files) {
+             const selector = document.getElementById('fileSelector');
+             if (files.length > 0) {
+             selector.innerHTML = files.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+             loadSelectedSheet(); // Load the first file by default
+             } else {
+             selector.innerHTML = '<option>No Sheets Found</option>';
+             }
+             }).getSheetList(); // Calls the backend .gs function
+             };
+             
+             /** * Fetch headers and rows for the selected Spreadsheet ID
+             */
+             function loadSelectedSheet() {
+             const sheetId = document.getElementById('fileSelector').value;
+             if (!sheetId) return;
+             
+             // You can add a loading spinner here for better UX
+             google.script.run.withSuccessHandler(renderTableData).getSheetData(sheetId);
+             }
+             
+             /** * Dynamically build the table based on the Sheet's content
+             */
+             function renderTableData(data) {
+             const thead = document.querySelector("table thead tr");
+             const tbody = document.querySelector("table tbody");
+             
+             // 1. Render Headers
+             thead.innerHTML = data.headers.map(h => `<th class="p-4 border-b border-gray-700">${h}</th>`).join('') 
+             + `<th class="p-4 border-b border-gray-700 text-center">Manage</th>`;
+             
+             // 2. Render Rows
+             tbody.innerHTML = data.rows.map((row, index) => `
+             <tr class="hover:bg-gray-800/30 transition">
+             ${row.map(cell => `<td class="p-4 text-gray-300">${cell}</td>`).join('')}
+             <td class="p-4 text-center">
+             <button class="text-gray-500 hover:text-white mx-1"><i class="fas fa-pen-square"></i></button>
+             <button class="text-gray-500 hover:text-red-500 mx-1"><i class="fas fa-trash"></i></button>
+             </td>
+             </tr>
+             `).join('');
+             
+             // Update the dynamic modal columns to match the new sheet
+             window.currentColumns = data.headers; 
+             }
+             
+    </script>
+</body>
+</html>           
+    </script>
+</body>
+</html>
